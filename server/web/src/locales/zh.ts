@@ -20,6 +20,7 @@ const zh: typeof en = {
   footer: {
     tagline: "从此，不再害怕忘记。",
     rights: "EchoDay",
+    support: "联系支持",
   },
   common: {
     checkingSession: "正在确认登录状态…",
@@ -211,6 +212,18 @@ const zh: typeof en = {
         q: "为什么非要我自己的 agent？",
         a: "因为 AI 部分才是最贵、最私人的部分。把转写和总结放在你自己的 key 上，EchoDay 才能做到 $5/月，服务器也能保持简单、可审计，而你的一天始终由你已经信任的 agent 来处理。",
       },
+      {
+        q: "怎么取消订阅？",
+        a: "在账单页点“打开客户门户”，在里面取消即可；取消后当前已付月份用到期满，之后不再扣费，之前的日子仍可读。也可以直接发邮件取消。",
+      },
+      {
+        q: "能退款吗？",
+        a: "可以。订阅当月内如果没用上，发邮件说明情况即可退款；退款后当月剩余时间的上传权限关闭，已有内容仍可读。退款由支付平台原路退回。",
+      },
+      {
+        q: "有问题找谁？",
+        a: "发邮件到 skyvense@gmail.com，注明你的注册邮箱和遇到的问题，一般 1–2 个工作日内回复。",
+      },
     ],
   },
   download: {
@@ -343,7 +356,7 @@ const zh: typeof en = {
     accountLine: "账号 {email} · 状态 {status} · 渠道 {provider}",
     loadError: "订阅信息加载失败。",
     checkoutError: "无法发起结账。",
-    checkoutSuccess: "已从结账返回。Stripe 发来 webhook 后权限会更新；如果还显示试用，稍等片刻刷新。",
+    checkoutSuccess: "已从结账返回。支付平台发来确认后权限会更新；如果还显示试用，稍等片刻刷新。",
     checkoutCancel: "结账已取消。试用或当前方案不变。",
     stubNotConfigured: "这台服务器还没有配置 Stripe。",
     stubActivated: "本地测试订阅已生效。没有真实扣款。",

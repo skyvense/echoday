@@ -11,7 +11,7 @@ export interface Access {
   status: string;
   priceCents: number;
   currency: string;
-  provider: "stripe" | "stub";
+  provider: "stripe" | "stub" | "creem";
   quotaBytes: number;
 }
 

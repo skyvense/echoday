@@ -18,6 +18,7 @@ const en = {
   footer: {
     tagline: "Never fear forgetting again.",
     rights: "EchoDay",
+    support: "Contact support",
   },
   common: {
     checkingSession: "Checking the session…",
@@ -210,6 +211,18 @@ const en = {
         q: "Why do I need my own agent at all?",
         a: "Because the AI work is the expensive, personal part. Keeping transcription and summarization on your keys keeps EchoDay at $5 a month, keeps the server dumb and auditable, and means your day is processed by the agent you already trust.",
       },
+      {
+        q: "How do I cancel?",
+        a: "Open the customer portal from the billing page and cancel there; the paid month runs to its end and nothing further is charged, and your days stay readable. You can also cancel by email.",
+      },
+      {
+        q: "Can I get a refund?",
+        a: "Yes. If the current month did not work for you, email us and we will refund it; uploads stop for the rest of that month, while your existing content stays readable. Refunds go back through the payment provider.",
+      },
+      {
+        q: "Who do I contact with a problem?",
+        a: "Email skyvense@gmail.com with your registered email and what happened; we usually reply within 1–2 working days.",
+      },
     ],
   },
   download: {
@@ -351,7 +364,7 @@ const en = {
     loadError: "Could not load billing.",
     checkoutError: "Could not start checkout.",
     checkoutSuccess:
-      "Checkout returned. Access updates when Stripe sends the webhook. Refresh in a moment if it still says trial.",
+      "Checkout returned. Access updates when the payment provider sends its confirmation. Refresh in a moment if it still says trial.",
     checkoutCancel: "Checkout was canceled. The trial or current plan is unchanged.",
     stubNotConfigured: "Stripe is not configured on this server.",
     stubActivated: "Local test subscription is active. No card was charged.",

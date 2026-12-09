@@ -13,8 +13,13 @@ CREATE TABLE IF NOT EXISTS users (
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version integer NOT NULL DEFAULT 1;
 
--- How the current paid period was granted: 'stripe' | 'stub' | 'coupon' | 'admin'.
+-- How the current paid period was granted: 'stripe' | 'stub' | 'coupon' | 'admin' | 'creem'.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS subscription_source text;
+
+-- Creem (merchant of record) customer/subscription ids, parallel to the
+-- Stripe columns. Applied on boot by initDb (IF NOT EXISTS).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS creem_customer_id text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS creem_subscription_id text;
 
 CREATE TABLE IF NOT EXISTS api_tokens (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

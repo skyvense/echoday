@@ -63,6 +63,8 @@ export interface UserRow {
   subscription_status: string;
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
+  creem_customer_id: string | null;
+  creem_subscription_id: string | null;
   subscription_current_period_end: Date | null;
   subscription_source: string | null;
   token_version: number;

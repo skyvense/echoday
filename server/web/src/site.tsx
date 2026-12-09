@@ -102,6 +102,7 @@ export function SiteFooter() {
         <nav className="flex flex-wrap items-center gap-4">
           <a href="/#muse" className="text-ink-soft no-underline hover:text-ink">{t("nav.connect")}</a>
           <Link to="/download" className="text-ink-soft no-underline hover:text-ink">{t("nav.download")}</Link>
+          <a href="mailto:skyvense@gmail.com" className="text-ink-soft no-underline hover:text-ink">{t("footer.support")}</a>
           <a href="https://github.com/skyvense/echoday" target="_blank" rel="noreferrer" className="text-ink-soft no-underline hover:text-ink">
             GitHub
           </a>

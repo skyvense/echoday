@@ -23,13 +23,14 @@ function cookieSecure(): boolean {
   return publicUrl.startsWith("https://");
 }
 
-export type BillingMode = "stripe" | "stub";
+export type BillingMode = "stripe" | "stub" | "creem";
 
 function billingMode(): BillingMode {
   const explicit = process.env.BILLING_MODE;
   const hasStripe = Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID);
   if (explicit === "stripe") return "stripe";
   if (explicit === "stub") return "stub";
+  if (explicit === "creem") return "creem";
   return hasStripe ? "stripe" : "stub";
 }
 
@@ -85,6 +86,13 @@ export const env = {
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
   stripePriceId: process.env.STRIPE_PRICE_ID || "",
+  // Creem (merchant of record) — the billing provider for mainland
+  // individuals: no company needed, payouts to Alipay. The product is a
+  // $5/month recurring product created in the Creem dashboard.
+  creemApiKey: process.env.CREEM_API_KEY || "",
+  creemWebhookSecret: process.env.CREEM_WEBHOOK_SECRET || "",
+  creemProductId: process.env.CREEM_PRODUCT_ID || "",
+  creemApiBase: (process.env.CREEM_API_BASE || "https://api.creem.io").replace(/\/+$/, ""),
   supportEmail: (process.env.SUPPORT_EMAIL || "").trim(),
   adminEmails: adminEmails(),
   // Originals retention (days). "Processed" = the day has a pushed result;
@@ -104,4 +112,13 @@ if (env.storageDriver === "s3" && (!env.s3Endpoint || !env.s3AccessKey || !env.s
 
 if (env.billingMode === "stripe" && (!env.stripeSecretKey || !env.stripePriceId)) {
   throw new Error("BILLING_MODE=stripe requires STRIPE_SECRET_KEY and STRIPE_PRICE_ID");
+}
+
+if (
+  env.billingMode === "creem" &&
+  (!env.creemApiKey || !env.creemProductId || !env.creemWebhookSecret)
+) {
+  throw new Error(
+    "BILLING_MODE=creem requires CREEM_API_KEY, CREEM_PRODUCT_ID, and CREEM_WEBHOOK_SECRET",
+  );
 }

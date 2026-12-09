@@ -136,9 +136,9 @@ export function BillingPage() {
             >
               {busy
                 ? t("common.working")
-                : me.billing.provider === "stripe"
-                  ? t("billing.subscribeStripe", { price })
-                  : t("billing.subscribeStub", { price })}
+                : me.billing.provider === "stub"
+                  ? t("billing.subscribeStub", { price })
+                  : t("billing.subscribeStripe", { price })}
             </button>
           )}
           {me.billing.provider === "stub" && me.billing.mode !== "paid" && (
