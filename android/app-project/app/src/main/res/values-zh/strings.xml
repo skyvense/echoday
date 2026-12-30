@@ -12,7 +12,7 @@
     <string name="settings_collapse">收起配置</string>
     <string name="settings_s3_title">S3 存储设置（改完点保存，会自动上传一次）</string>
     <string name="segment_minutes_label">每段时长（分钟，默认 60）</string>
-    <string name="wifi_only_label">仅在 Wi‑Fi / 不计流量网络时上传</string>
+    <string name="wifi_only_label">仅在 Wi‑Fi 时上传</string>
     <string name="delete_after_label">上传成功后删除本地片段（省空间）</string>
     <string name="auto_resume_label">手机重启后自动恢复录音</string>
     <string name="snapshot_label">📸 抬起手机自动拍照（抬过约 80° 就拍）</string>
@@ -123,7 +123,7 @@
     <string name="channel_name">录音状态</string>
     <string name="channel_desc">录音进行中的常驻通知</string>
     <string name="notif_stop">停止录音</string>
-    <string name="up_err_wifi_only">未上传：已开启“仅 Wi‑Fi 上传”，当前网络是计流量网络</string>
+    <string name="up_err_wifi_only">未上传：已开启“仅 Wi‑Fi 上传”，当前不在 Wi‑Fi 网络</string>
     <string name="up_no_valid_segments">没有有效的待上传片段（已清理 %1$d 个空片段）</string>
     <string name="up_no_pending_files">没有待上传的文件</string>
     <string name="up_events_sync_failed">录音已传完，但事件标记同步失败，下次会重试（已成功 %1$d 段）</string>

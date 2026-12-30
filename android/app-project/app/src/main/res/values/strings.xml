@@ -12,7 +12,7 @@
     <string name="files_title_pending">Recordings (%1$d pending · %2$s MB)</string>
     <string name="retry_upload">Retry upload now</string>
     <string name="segment_minutes_label">Segment length (minutes, default 60)</string>
-    <string name="wifi_only_label">Upload only on Wi‑Fi / unmetered networks</string>
+    <string name="wifi_only_label">Upload only on Wi‑Fi</string>
     <string name="delete_after_label">Delete local segments after a successful upload (saves space)</string>
     <string name="auto_resume_label">Auto-resume recording after the phone restarts</string>
     <string name="snapshot_label">📸 Auto snapshot when the phone is raised past ~80°</string>
@@ -118,7 +118,7 @@
     <string name="channel_name">Recording status</string>
     <string name="channel_desc">Persistent notification while recording</string>
     <string name="notif_stop">Stop recording</string>
-    <string name="up_err_wifi_only">Not uploaded: “Wi‑Fi only upload” is on and the current network is metered</string>
+    <string name="up_err_wifi_only">Not uploaded: “Wi‑Fi only upload” is on and you are not on Wi‑Fi</string>
     <string name="up_no_valid_segments">No valid pending segments (cleaned up %1$d empty segments)</string>
     <string name="up_no_pending_files">Nothing pending upload</string>
     <string name="up_events_sync_failed">Recordings uploaded, but event markers failed to sync — will retry (uploaded %1$d segments)</string>

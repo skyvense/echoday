@@ -356,6 +356,16 @@ public class MainActivity extends Activity {
             }
         });
 
+        // Wi-Fi-only also applies immediately: users toggle it precisely
+        // when they are about to leave Wi-Fi, and requiring "Save
+        // settings" silently dropped the change (reported 2026-12-30:
+        // uploads continued on mobile data with the switch on).
+        wifiOnlyCheck.setOnClickListener(v -> {
+            Prefs.get(this).edit()
+                    .putBoolean(Prefs.KEY_WIFI_ONLY, wifiOnlyCheck.isChecked())
+                    .apply();
+        });
+
         // The blank-frame filter also applies immediately (same reasoning
         // as the snapshot switch above).
         snapshotFilterCheck.setOnClickListener(v -> {

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.os.Build;
 import android.util.Log;
 
 import java.io.File;
@@ -184,10 +185,9 @@ public final class Uploader {
             markFail();
             return;
         }
-        if (Prefs.wifiOnly(app) && !isUnmetered(app)) {
-            Log.i(TAG, "Wi-Fi-only is on and network is metered; postponing upload.");
+        if (!wifiOnlyAllowsUpload(app)) {
+            Log.i(TAG, "Wi-Fi-only is on and current network is not unmetered Wi-Fi; postponing upload.");
             setResult(ctx.getString(R.string.up_err_wifi_only));
-            markFail();
             return;
         }
         File[] allPending = pendingFiles(app);
@@ -225,10 +225,7 @@ public final class Uploader {
             currentTotal = f.length();
             try {
                 Backend.uploadObject(app, date + "/" + name, f, "audio/mp4",
-                        (sent, total) -> {
-                            currentSent = sent;
-                            currentTotal = total;
-                        });
+                        guardedProgress(app));
                 markDone(app, f);
                 runDone++;
                 Log.i(TAG, "Uploaded " + name);
@@ -245,10 +242,7 @@ public final class Uploader {
             currentTotal = f.length();
             try {
                 Backend.uploadObject(app, "snapshot-" + date + "/" + name, f, "image/jpeg",
-                        (sent, total) -> {
-                            currentSent = sent;
-                            currentTotal = total;
-                        });
+                        guardedProgress(app));
                 markDone(app, f);
                 runDone++;
                 Log.i(TAG, "Uploaded snapshot " + name);
@@ -258,8 +252,12 @@ public final class Uploader {
             }
         }
         if (!syncEvents(app) && hadEvents) {
-            setResult(ctx.getString(R.string.up_events_sync_failed, runDone));
-            markFail();
+            if (!wifiOnlyAllowsUpload(app)) {
+                setResult(ctx.getString(R.string.up_err_wifi_only));
+            } else {
+                setResult(ctx.getString(R.string.up_events_sync_failed, runDone));
+                markFail();
+            }
             return;
         }
         setResult(ctx.getString(R.string.up_done, runDone)
@@ -276,6 +274,11 @@ public final class Uploader {
      * unchanged is pointless until the user acts.
      */
     private static boolean stopCloudPass(Context ctx, String name, Exception e) {
+        if (e instanceof WifiOnlyAbort) {
+            Log.i(TAG, "Wi-Fi-only: network changed during upload of " + name + "; postponing.");
+            setResult(ctx.getString(R.string.up_err_wifi_only));
+            return true;
+        }
         Log.w(TAG, "Cloud upload failed, will retry later: " + name + " (" + e.getMessage() + ")");
         if (e instanceof MuseCloud.HttpException) {
             int code = ((MuseCloud.HttpException) e).code;
@@ -315,13 +318,14 @@ public final class Uploader {
             currentTotal = f.length();
             try {
                 Backend.uploadObject(app, "markers/" + f.getName(), f, "application/x-ndjson",
-                        (sent, total) -> {
-                            currentSent = sent;
-                            currentTotal = total;
-                        });
+                        guardedProgress(app));
                 writeSyncedLength(f, f.length());
                 Log.i(TAG, "Synced " + f.getName());
             } catch (Exception e) {
+                if (e instanceof WifiOnlyAbort) {
+                    setResult(ctx.getString(R.string.up_err_wifi_only));
+                    return false;
+                }
                 Log.w(TAG, "Event sync failed for " + f.getName() + " (" + e.getMessage() + ")");
                 if (e instanceof MuseCloud.HttpException) {
                     int code = ((MuseCloud.HttpException) e).code;
@@ -357,12 +361,85 @@ public final class Uploader {
         }
     }
 
-    private static boolean isUnmetered(Context ctx) {
+    /** Thrown from the progress callback to abort a PUT mid-stream. */
+    private static final class WifiOnlyAbort extends RuntimeException {}
+
+    private static volatile long lastWifiCheckMs = 0;
+
+    /**
+     * Progress listener that also re-checks the Wi-Fi-only rule while a
+     * file streams, so leaving Wi-Fi range mid-upload stops the pass
+     * instead of finishing the queue on mobile data.
+     */
+    private static Backend.ProgressListener guardedProgress(Context app) {
+        return (sent, total) -> {
+            currentSent = sent;
+            currentTotal = total;
+            long now = System.currentTimeMillis();
+            if (now - lastWifiCheckMs < 2000) return;
+            lastWifiCheckMs = now;
+            if (!wifiOnlyAllowsUpload(app)) throw new WifiOnlyAbort();
+        };
+    }
+
+    private static boolean wifiOnlyAllowsUpload(Context ctx) {
+        return !Prefs.wifiOnly(ctx) || isOnUnmeteredWifi(ctx);
+    }
+
+    /**
+     * Strict Wi-Fi check. The old version only asked whether the active
+     * network was NOT_METERED, which let uploads through on mobile data
+     * whenever the system reported the connection as unmetered (VPN
+     * tunnels, tethering, some carrier plans). Now the transport itself
+     * must be Wi-Fi (or Ethernet) and unmetered; for a VPN the
+     * underlying networks decide, and any cellular underlay blocks.
+     */
+    private static boolean isOnUnmeteredWifi(Context ctx) {
         ConnectivityManager cm = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
         if (cm == null) return false;
         Network net = cm.getActiveNetwork();
         if (net == null) return false;
         NetworkCapabilities caps = cm.getNetworkCapabilities(net);
-        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
+        if (caps == null) return false;
+        if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+            if (Build.VERSION.SDK_INT >= 31) {
+                java.util.List<Network> under = underlyingNetworks(caps);
+                if (under == null || under.isEmpty()) return false;
+                boolean wifi = false;
+                for (Network u : under) {
+                    NetworkCapabilities uc = cm.getNetworkCapabilities(u);
+                    if (uc == null) continue;
+                    if (uc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return false;
+                    if (isWifiLike(uc)) wifi = true;
+                }
+                return wifi;
+            }
+            // Pre-31 cannot see under the VPN; fall back to any Wi-Fi
+            // network being present and unmetered.
+            for (Network n : cm.getAllNetworks()) {
+                NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+                if (nc != null && isWifiLike(nc)) return true;
+            }
+            return false;
+        }
+        return isWifiLike(caps);
+    }
+
+    /** Reflection: getUnderlyingNetworks is not in the compile SDK stubs. */
+    @SuppressWarnings("unchecked")
+    private static java.util.List<Network> underlyingNetworks(NetworkCapabilities caps) {
+        try {
+            Object r = NetworkCapabilities.class
+                    .getMethod("getUnderlyingNetworks").invoke(caps);
+            return (java.util.List<Network>) r;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static boolean isWifiLike(NetworkCapabilities caps) {
+        return (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
     }
 }
